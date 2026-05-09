@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLCC - Kuwait Equipment Inventory</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--white:#ffffff;--off:#f9f9f7;--bg:#f3f3f0;--border:#e6e6e2;--border-dark:#d2d2cc;--text:#181816;--text-mid:#5c5c58;--text-light:#9a9a94;--accent:#2a6049;--accent-soft:#eaf3ee;--accent-mid:#c8e3d4;--red:#c0392b;--red-soft:#fdf0ee;--amber:#b45309;--amber-soft:#fef3c7;--blue:#1d4ed8;--blue-soft:#eff6ff;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);--shadow-lg:0 8px 32px rgba(0,0,0,.10);--r:10px;--rsm:6px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:14px;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;}
+header{background:var(--white);border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;}
+.brand{display:flex;align-items:center;gap:11px;}
+.brand-cross{width:30px;height:30px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;flex-shrink:0;}
+.brand h1{font-family:'DM Serif Display',serif;font-size:15px;font-weight:400;letter-spacing:.2px;}
+.brand p{font-size:11px;color:var(--text-light);margin-top:1px;}
+.hpills{display:flex;gap:6px;}
+.pill{display:flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;background:var(--off);border:1px solid var(--border);font-size:12px;color:var(--text-mid);}
+.pill .v{font-family:'DM Mono',monospace;font-size:13px;color:var(--text);font-weight:500;}
+.pill.a{background:var(--accent-soft);border-color:var(--accent-mid);}
+.pill.a .v{color:var(--accent);}
+.pill.r{background:var(--red-soft);border-color:#f5c6c2;}
+.pill.r .v{color:var(--red);}
+.app{display:flex;height:calc(100vh - 60px);}
+.sidebar{width:210px;min-width:210px;background:var(--white);border-right:1px solid var(--border);overflow-y:auto;padding:10px 0 20px;display:flex;flex-direction:column;}
+.ns{padding:10px 16px 3px;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-light);}
+.ns3{padding:5px 16px 1px 20px;font-size:10px;font-weight:600;color:var(--text-light);display:flex;align-items:center;gap:4px;}
+.ni{display:flex;align-items:center;gap:8px;padding:6px 16px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text-mid);transition:all .15s;border-left:2px solid transparent;}
+.ni:hover{background:var(--off);color:var(--text);border-left-color:var(--border-dark);}
+.ni.active{background:var(--accent-soft);color:var(--accent);border-left-color:var(--accent);font-weight:600;}
+.ni.nci{padding-left:26px;font-size:12px;}
+.ni .ico{font-size:13px;width:16px;text-align:center;flex-shrink:0;}
+.nbadge{margin-left:auto;background:var(--bg);border:1px solid var(--border);color:var(--text-light);font-size:10px;font-family:'DM Mono',monospace;padding:1px 5px;border-radius:10px;min-width:20px;text-align:center;}
+.ni.active .nbadge{background:var(--accent-mid);border-color:var(--accent-mid);color:var(--accent);}
+.sdiv{height:1px;background:var(--border);margin:8px 16px;}
+main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.tabbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 22px;display:flex;}
+.tabbtn{padding:13px 15px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text-light);cursor:pointer;font-weight:500;border-bottom:2px solid transparent;transition:all .15s;display:flex;align-items:center;gap:6px;}
+.tabbtn:hover{color:var(--text);}
+.tabbtn.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600;}
+.tbadge{background:var(--accent-soft);color:var(--accent);font-size:10px;font-family:'DM Mono',monospace;padding:1px 6px;border-radius:10px;}
+.tbadge.r{background:var(--red-soft);color:var(--red);}
+.toolbar{padding:11px 22px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.sw{position:relative;flex:1;min-width:180px;}
+.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--text-light);pointer-events:none;}
+.sw input{width:100%;padding:8px 12px 8px 32px;background:var(--off);border:1px solid var(--border);border-radius:var(--rsm);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border .15s;}
+.sw input:focus{border-color:var(--accent);background:var(--white);box-shadow:0 0 0 3px var(--accent-soft);}
+.sw input::placeholder{color:var(--text-light);}
+select.sel{padding:8px 11px;background:var(--off);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;border-radius:var(--rsm);outline:none;cursor:pointer;}
+select.sel:focus{border-color:var(--accent);}
+.btn{padding:8px 15px;border-radius:var(--rsm);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.bp{background:var(--accent);color:#fff;}
+.bp:hover{background:#1f4d3a;}
+.bg{background:transparent;color:var(--text-mid);border:1px solid var(--border);}
+.bg:hover{background:var(--off);color:var(--text);}
+.bred{background:var(--red);color:#fff;}
+.ca{flex:1;overflow-y:auto;padding:18px 22px;}
+.tc{background:var(--white);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+table{width:100%;border-collapse:collapse;}
+thead th{background:var(--off);border-bottom:1px solid var(--border);padding:9px 12px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text-light);white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:var(--off);}
+tbody td{padding:9px 12px;font-size:13px;vertical-align:middle;}
+.idc{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-light);}
+.nm{font-weight:600;color:var(--text);}
+.ns2{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-light);margin-top:2px;}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.bg-good{background:var(--accent-soft);color:var(--accent);}
+.bg-fair{background:var(--amber-soft);color:var(--amber);}
+.bg-repair{background:var(--red-soft);color:var(--red);}
+.bg-retired{background:#f1f1ee;color:var(--text-light);}
+.ct{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500;}
+/* Source Church badges */
+.sct{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500;white-space:nowrap;}
+.sct-hope{background:#eaf3ee;color:#2a6049;}
+.sct-faith{background:#eff6ff;color:#1e40af;}
+.sct-love{background:#fef2f2;color:#991b1b;}
+.sct-direct{background:#f1f5f9;color:#64748b;}
+.ra{display:flex;gap:4px;}
+.ia{width:27px;height:27px;border-radius:5px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--text-light);}
+.ia:hover{background:var(--off);color:var(--text);border-color:var(--border-dark);}
+.ia.del:hover{background:var(--red-soft);border-color:#f5c6c2;color:var(--red);}
+.ia.bw:hover{background:var(--blue-soft);border-color:#bfdbfe;color:var(--blue);}
+.empty{text-align:center;padding:60px 20px;color:var(--text-light);}
+.empty .ei{font-size:38px;opacity:.3;margin-bottom:14px;}
+.empty h3{font-family:'DM Serif Display',serif;font-size:17px;color:var(--text-mid);margin-bottom:5px;}
+.empty p{font-size:12px;}
+/* SUBMISSION LOG */
+.sub-row{border-bottom:1px solid var(--border);}
+.sub-row:last-child{border-bottom:none;}
+.sub-main{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto auto;gap:0;align-items:center;padding:10px 14px;cursor:pointer;transition:background .1s;}
+.sub-main:hover{background:var(--off);}
+.sub-expand{display:none;padding:10px 16px 14px;background:var(--off);border-top:1px solid var(--border);}
+.sub-expand.open{display:block;}
+.sub-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;}
+.sm-item{font-size:12px;}.sm-label{font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--text-light);margin-bottom:2px;}
+.sm-val{font-weight:600;}
+.sub-items-list{background:var(--white);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:12px;color:var(--text-mid);}
+.sub-items-list li{padding:3px 0;border-bottom:1px solid var(--border);}
+.sub-items-list li:last-child{border-bottom:none;}
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(18,18,16,.45);display:flex;align-items:center;justify-content:center;z-index:500;backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .2s;}
+.ov.open{opacity:1;pointer-events:all;}
+.modal{background:var(--white);border-radius:13px;width:600px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);transform:translateY(14px) scale(.98);transition:transform .22s;}
+.ov.open .modal{transform:none;}
+.mh{padding:20px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--white);z-index:1;}
+.mh h2{font-family:'DM Serif Display',serif;font-size:17px;font-weight:400;}
+.mclose{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:var(--text-mid);transition:all .15s;}
+.mclose:hover{background:var(--off);}
+.mb{padding:18px 22px;display:flex;flex-direction:column;gap:14px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.fg.s2{grid-column:1/-1;}
+.fg label{font-size:10px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--text-light);}
+.fg input,.fg select,.fg textarea{padding:8px 11px;background:var(--off);border:1px solid var(--border);border-radius:var(--rsm);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border .15s;width:100%;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent);background:var(--white);box-shadow:0 0 0 3px var(--accent-soft);}
+.fg textarea{resize:vertical;min-height:64px;}
+.sdivider{font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text-light);padding-bottom:7px;border-bottom:1px solid var(--border);}
+.mf{padding:12px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:var(--white);}
+/* SUBMITTER INFO CARD in import */
+.sub-card{background:var(--accent-soft);border:1px solid var(--accent-mid);border-radius:8px;padding:12px 14px;margin-bottom:4px;}
+.sub-card .sc-title{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+.sub-card .sc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 14px;}
+.sub-card .sc-f{font-size:12px;}.sc-lbl{font-size:10px;color:var(--accent);font-weight:600;margin-bottom:1px;}
+.sc-val{font-weight:600;font-size:12px;}
+.notes-card{background:var(--amber-soft);border:1px solid #fde68a;border-radius:7px;padding:9px 12px;font-size:12px;color:var(--amber);margin-top:-8px;}
+/* QR MODAL */
+.qrm{max-width:340px;}
+.qrb{padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;}
+#qrCanvas{border:1px solid var(--border);border-radius:8px;padding:10px;background:#fff;}
+.qri{text-align:center;}
+.qri .qn{font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:3px;}
+.qri .qi{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-light);}
+.ret-btn{padding:3px 10px;border-radius:4px;background:var(--accent-soft);border:1px solid var(--accent-mid);color:var(--accent);font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.ret-btn:hover{background:var(--accent-mid);}
+.toast{position:fixed;bottom:22px;right:22px;z-index:9999;background:var(--text);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);transform:translateY(60px);opacity:0;transition:all .25s;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border-dark);border-radius:3px;}
+@media(max-width:720px){.sidebar{display:none;}.hpills{display:none;}.fgrid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-cross">✝</div>
+    <div>
+      <h1>FLCC - Kuwait</h1>
+      <p>FLCC BOTR — Central Equipment Registry · Bro. Wilson Guerzon</p>
+    </div>
+  </div>
+  <div class="hpills">
+    <div class="pill"><span class="v" id="hTotal">0</span>&nbsp;Items</div>
+    <div class="pill a"><span class="v" id="hGood">0</span>&nbsp;Good</div>
+    <div class="pill r"><span class="v" id="hRepair">0</span>&nbsp;For Repair</div>
+    <div class="pill"><span class="v" id="hOut">0</span>&nbsp;On Loan</div>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="sidebar">
+    <!-- CATEGORIES -->
+    <div class="ns">Categories</div>
+    <button class="ni active" data-ftype="cat" data-fval="All" onclick="setFilter(this)"><span class="ico">◻</span>All Items<span class="nbadge" id="nb-All">0</span></button>
+    <button class="ni" data-ftype="cat" data-fval="Audio / Sound" onclick="setFilter(this)"><span class="ico">🔊</span>Audio / Sound<span class="nbadge" id="nb-Audio">0</span></button>
+    <button class="ni" data-ftype="cat" data-fval="Visual / Media" onclick="setFilter(this)"><span class="ico">📽</span>Visual / Media<span class="nbadge" id="nb-Visual">0</span></button>
+    <button class="ni" data-ftype="cat" data-fval="Instruments" onclick="setFilter(this)"><span class="ico">🎹</span>Instruments<span class="nbadge" id="nb-Instruments">0</span></button>
+    <button class="ni" data-ftype="cat" data-fval="Furniture" onclick="setFilter(this)"><span class="ico">🪑</span>Furniture<span class="nbadge" id="nb-Furniture">0</span></button>
+    <button class="ni" data-ftype="cat" data-fval="Lighting" onclick="setFilter(this)"><span class="ico">💡</span>Lighting<span class="nbadge" id="nb-Lighting">0</span></button>
+    <button class="ni" data-ftype="cat" data-fval="IT / Electronics" onclick="setFilter(this)"><span class="ico">💻</span>IT / Electronics<span class="nbadge" id="nb-IT">0</span></button>
+    <button class="ni" data-ftype="cat" data-fval="Supplies" onclick="setFilter(this)"><span class="ico">📦</span>Supplies<span class="nbadge" id="nb-Supplies">0</span></button>
+    <button class="ni" data-ftype="cat" data-fval="Others" onclick="setFilter(this)"><span class="ico">📋</span>Others<span class="nbadge" id="nb-Others">0</span></button>
+    <div class="sdiv"></div>
+    <!-- CONDITION -->
+    <div class="ns">Condition</div>
+    <button class="ni" data-ftype="status" data-fval="Good" onclick="setFilter(this)"><span class="ico" style="color:var(--accent)">●</span>Good</button>
+    <button class="ni" data-ftype="status" data-fval="Fair" onclick="setFilter(this)"><span class="ico" style="color:var(--amber)">●</span>Fair</button>
+    <button class="ni" data-ftype="status" data-fval="For Repair" onclick="setFilter(this)"><span class="ico" style="color:var(--red)">●</span>For Repair</button>
+    <button class="ni" data-ftype="status" data-fval="Retired" onclick="setFilter(this)"><span class="ico" style="color:var(--text-light)">●</span>Retired</button>
+    <div class="sdiv"></div>
+    <!-- SOURCE CHURCH (rendered by JS) -->
+    <div id="churchSidebarContainer"></div>
+  </aside>
+
+  <main>
+    <div class="tabbar">
+      <button class="tabbtn active" onclick="switchTab('inventory')" id="tab-inventory">📦 Inventory <span class="tbadge" id="tbinv">0</span></button>
+      <button class="tabbtn" onclick="switchTab('borrow')" id="tab-borrow">🔁 Borrow / Lend <span class="tbadge r" id="tbborrow">0</span></button>
+      <button class="tabbtn" onclick="switchTab('sublog')" id="tab-sublog">📋 Submission Log <span class="tbadge" id="tbsublog">0</span></button>
+    </div>
+
+    <div class="toolbar">
+      <div class="sw"><span class="si">⌕</span><input type="text" id="searchBox" placeholder="Search item, ID, church, person, location…" oninput="render()"></div>
+      <select class="sel" id="sortSel" onchange="render()">
+        <option value="id_asc">Sort: ID ↑</option>
+        <option value="name_asc">Name A–Z</option>
+        <option value="name_desc">Name Z–A</option>
+        <option value="qty_desc">Qty ↓</option>
+        <option value="date_desc">Date (Newest)</option>
+      </select>
+      <button class="btn bg" onclick="printReport()">🖨 Print</button>
+      <button class="btn bg" onclick="exportCSV()">⬇ CSV</button>
+      <button class="btn bg" onclick="openImportModal()">📥 Import</button>
+      <button class="btn bg" style="color:var(--accent);border-color:var(--accent-mid);" onclick="exportAllData()">⬇ Export All</button>
+      <button class="btn bg" style="color:var(--accent);border-color:var(--accent-mid);" onclick="importAllData()">📂 Load Data</button>
+      <button class="btn bp" onclick="openAddModal()">+ Add Item</button>
+    </div>
+
+    <!-- INVENTORY TAB -->
+    <div class="ca" id="tabInventory">
+      <div class="tc">
+        <table id="invTable">
+          <thead><tr>
+            <th>ID</th><th>Item Name</th><th>Source Church</th><th>Category</th><th>Qty</th>
+            <th>Condition</th><th>Location</th><th>Acquired</th><th>Remarks</th><th style="width:70px;text-align:center;">QR</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div class="empty" id="emptyInv" style="display:none;">
+          <div class="ei">📦</div><h3>No items found</h3><p>Add equipment or import from a satellite submission.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- BORROW TAB -->
+    <div class="ca" id="tabBorrow" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <div style="font-family:'DM Serif Display',serif;font-size:18px;font-weight:400;">Borrow &amp; Lend Log</div>
+          <div style="font-size:12px;color:var(--text-light);margin-top:2px;">Track equipment borrowed by members or external groups.</div>
+        </div>
+        <button class="btn bp" onclick="openBorrowModal(null)">+ Log Borrow</button>
+      </div>
+      <div class="tc">
+        <table><thead><tr><th>Equipment</th><th>Qty</th><th>Borrower</th><th>Contact</th><th>Date Out</th><th>Exp. Return</th><th>Returned</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="borrowBody"></tbody></table>
+        <div class="empty" id="emptyBorrow" style="display:none;"><div class="ei">🔁</div><h3>No borrow records</h3><p>Log borrowed equipment above.</p></div>
+      </div>
+    </div>
+
+    <!-- SUBMISSION LOG TAB -->
+    <div class="ca" id="tabSublog" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <div style="font-family:'DM Serif Display',serif;font-size:18px;font-weight:400;">Submission Log</div>
+          <div style="font-size:12px;color:var(--text-light);margin-top:2px;">All imported equipment submissions from satellite churches. Click a row to view submitter details.</div>
+        </div>
+      </div>
+      <div class="tc">
+        <table><thead><tr>
+          <th>Church</th><th>Submitter</th><th>Role</th><th>Contact</th>
+          <th>Sub. Date</th><th>Items</th><th>Imported At</th><th>Notes</th><th></th>
+        </tr></thead>
+        <tbody id="sublogBody"></tbody></table>
+        <div class="empty" id="emptySublog" style="display:none;"><div class="ei">📋</div><h3>No submissions yet</h3><p>Imported submissions from satellite churches will appear here.</p></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="ov" id="itemModal">
+  <div class="modal">
+    <div class="mh"><h2 id="modalTitle">Add Equipment</h2><button class="mclose" onclick="closeModal('itemModal')">✕</button></div>
+    <div class="mb">
+      <div class="sdivider">Item Details</div>
+      <div class="fgrid">
+        <div class="fg s2"><label>Item Name *</label><input type="text" id="f-name" placeholder="e.g. Wireless Microphone Set"></div>
+        <div class="fg"><label>Category *</label>
+          <select id="f-cat"><option>Audio / Sound</option><option>Visual / Media</option><option>Instruments</option><option>Furniture</option><option>Lighting</option><option>IT / Electronics</option><option>Supplies</option><option>Others</option></select>
+        </div>
+        <div class="fg"><label>Quantity *</label><input type="number" id="f-qty" min="1" value="1"></div>
+        <div class="fg"><label>Condition</label>
+          <select id="f-status"><option>Good</option><option>Fair</option><option>For Repair</option><option>Retired</option></select>
+        </div>
+        <div class="fg"><label>Location / Stored At</label><input type="text" id="f-loc" placeholder="e.g. Storage Room, Stage Area"></div>
+        <div class="fg"><label>Date Acquired</label><input type="date" id="f-date"></div>
+        <div class="fg"><label>Serial / Asset No.</label><input type="text" id="f-serial" placeholder="Optional"></div>
+        <div class="fg"><label>Assigned To</label><input type="text" id="f-person" placeholder="Ministry or member name"></div>
+        <div class="fg"><label>Source Church</label>
+          <select id="f-sourceChurch">
+            <option value="">— Direct Entry / Own Item —</option>
+            <optgroup label="🌿 Hope Sector"><option>FLCC Abundance</option><option>FLCC F&amp;B</option><option>FLCC F&amp;T</option><option>FLCC Cornerstone</option></optgroup>
+            <optgroup label="🔥 Faith Sector"><option>FLCC HOTK</option><option>FLCC Agape</option><option>FLCC Shekinah</option><option>FLCC BOTR Fri/Sun</option></optgroup>
+            <optgroup label="❤️ Love Sector"><option>FLCC MTCC</option><option>FLCC JIL</option><option>FLCC JAOC</option><option>FLCC Harvester</option><option>FLCC Virtual Church</option></optgroup>
+          </select>
+        </div>
+        <div class="fg"><label>Item Photo <span style="color:var(--text-light);font-weight:400;font-size:9px;letter-spacing:0;text-transform:none;">(optional)</span></label>
+          <input type="file" id="f-photo" accept="image/*" onchange="previewPhoto(this)">
+          <div id="f-photo-prev" style="display:none;margin-top:7px;align-items:center;gap:10px;">
+            <img id="f-photo-img" data-photo="" src="" style="max-height:80px;border-radius:5px;border:1px solid var(--border);object-fit:cover;">
+            <button type="button" onclick="clearPhotoField()" style="font-size:11px;color:var(--red);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;">✕ Remove</button>
+          </div>
+        </div>
+        <div class="fg s2"><label>Remarks / Notes</label><textarea id="f-remarks" placeholder="Condition notes, purchase source, maintenance history…"></textarea></div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn bg" onclick="closeModal('itemModal')">Cancel</button>
+      <button class="btn bp" onclick="saveItem()">Save Equipment</button>
+    </div>
+  </div>
+</div>
+
+<!-- QR MODAL -->
+<div class="ov" id="qrModal">
+  <div class="modal qrm">
+    <div class="mh"><h2>Equipment QR Code</h2><button class="mclose" onclick="closeModal('qrModal')">✕</button></div>
+    <div class="qrb">
+      <div id="qrCanvas"></div>
+      <div class="qri"><div class="qn" id="qrName"></div><div class="qi" id="qrId"></div><div style="font-size:12px;color:var(--text-light);margin-top:4px;" id="qrLoc"></div></div>
+      <button class="btn bp" onclick="printQR()">🖨 Download QR</button>
+    </div>
+  </div>
+</div>
+
+<!-- BORROW MODAL -->
+<div class="ov" id="borrowModal">
+  <div class="modal">
+    <div class="mh"><h2>Log Borrow / Lend</h2><button class="mclose" onclick="closeModal('borrowModal')">✕</button></div>
+    <div class="mb">
+      <div class="fgrid">
+        <div class="fg s2"><label>Equipment *</label><select id="b-item"></select></div>
+        <div class="fg"><label>Qty to Borrow *</label><input type="number" id="b-qty" min="1" value="1"></div>
+        <div class="fg"><label>Purpose</label><input type="text" id="b-purpose" placeholder="e.g. Home fellowship, outreach"></div>
+        <div class="fg"><label>Borrower Name *</label><input type="text" id="b-name" placeholder="Full name"></div>
+        <div class="fg"><label>Contact / Ministry</label><input type="text" id="b-contact" placeholder="Phone or ministry group"></div>
+        <div class="fg"><label>Date Out *</label><input type="date" id="b-dateOut"></div>
+        <div class="fg"><label>Expected Return</label><input type="date" id="b-dateReturn"></div>
+        <div class="fg s2"><label>Notes</label><textarea id="b-notes" placeholder="Condition when released…" style="min-height:52px;"></textarea></div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn bg" onclick="closeModal('borrowModal')">Cancel</button><button class="btn bp" onclick="saveBorrow()">Log Borrow</button></div>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="ov" id="importModal">
+  <div class="modal" style="width:680px;">
+    <div class="mh"><h2>📥 Import Satellite Submission</h2><button class="mclose" onclick="closeModal('importModal')">✕</button></div>
+    <div class="mb">
+      <div style="font-size:13px;color:var(--text-mid);line-height:1.6;background:var(--off);border:1px solid var(--border);border-radius:6px;padding:11px 14px;">
+        Paste the <strong>import code</strong> from a satellite church submission, then preview before adding to inventory.
+      </div>
+      <div class="fg"><label>Import Code</label><textarea id="importInput" style="min-height:72px;font-family:'DM Mono',monospace;font-size:11px;" placeholder="Paste import code here…"></textarea></div>
+      <button class="btn bp" onclick="decodeImport()" style="width:100%;justify-content:center;">🔍 Decode &amp; Preview</button>
+
+      <div id="importPreview" style="display:none;margin-top:2px;">
+        <!-- SUBMITTER DETAILS CARD -->
+        <div class="sub-card" id="importSubCard"></div>
+        <div id="importNotesCard" style="display:none;" class="notes-card"></div>
+
+        <!-- ITEMS TABLE -->
+        <div style="font-size:11px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--text-light);margin:10px 0 6px;">Select Items to Import</div>
+        <div class="tc" style="overflow:hidden;margin-bottom:10px;">
+          <table style="width:100%;border-collapse:collapse;">
+            <thead><tr>
+              <th style="width:36px;background:var(--off);border-bottom:1px solid var(--border);padding:8px 10px;"></th>
+              <th style="background:var(--off);border-bottom:1px solid var(--border);padding:8px 10px;font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--text-light);text-align:left;">Item Name</th>
+              <th style="background:var(--off);border-bottom:1px solid var(--border);padding:8px 10px;font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--text-light);text-align:left;">Category</th>
+              <th style="background:var(--off);border-bottom:1px solid var(--border);padding:8px 10px;font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--text-light);text-align:left;">Qty</th>
+              <th style="background:var(--off);border-bottom:1px solid var(--border);padding:8px 10px;font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--text-light);text-align:left;">Condition</th>
+              <th style="background:var(--off);border-bottom:1px solid var(--border);padding:8px 10px;font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--text-light);text-align:left;">Location</th>
+            </tr></thead>
+            <tbody id="importPrevBody"></tbody>
+          </table>
+        </div>
+        <input type="hidden" id="importPayload">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <label style="font-size:12px;color:var(--text-mid);cursor:pointer;display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="selAll" onchange="toggleSelAll(this)" checked style="width:auto;"> Select All
+          </label>
+          <button class="btn bp" onclick="confirmImport()">✔ Import Selected</button>
+        </div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn bg" onclick="closeModal('importModal')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY_I='flcc_inv_v3', KEY_B='flcc_borrow_v2', KEY_S='flcc_subs_v1';
+let items=[], borrows=[], submissions=[], editId=null;
+let filter={type:'cat', val:'All'};
+
+const CATS={'Audio / Sound':{bg:'#e8f4fd',color:'#1a6fa8'},'Visual / Media':{bg:'#f3eeff',color:'#7c3aed'},'Instruments':{bg:'#eaf5ee',color:'#166534'},'Furniture':{bg:'#f5f0eb',color:'#7c5f3a'},'Lighting':{bg:'#fefce8',color:'#854d0e'},'IT / Electronics':{bg:'#eff6ff',color:'#1e40af'},'Supplies':{bg:'#fef2f2',color:'#991b1b'},'Others':{bg:'#f1f5f9',color:'#475569'}};
+
+const NETWORK_CHURCHES={
+  Hope:['FLCC Abundance','FLCC F&B','FLCC F&T','FLCC Cornerstone'],
+  Faith:['FLCC HOTK','FLCC Agape','FLCC Shekinah','FLCC BOTR Fri/Sun'],
+  Love:['FLCC MTCC','FLCC JIL','FLCC JAOC','FLCC Harvester','FLCC Virtual Church']
+};
+const SECTOR_INFO={
+  Hope:{icon:'🌿',color:'#2a6049',badge:'sct-hope'},
+  Faith:{icon:'🔥',color:'#1e40af',badge:'sct-faith'},
+  Love:{icon:'❤️',color:'#991b1b',badge:'sct-love'}
+};
+const CHURCH_SECTOR={};
+Object.entries(NETWORK_CHURCHES).forEach(([s,cs])=>cs.forEach(c=>CHURCH_SECTOR[c]=s));
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function load(){
+  try{items=JSON.parse(localStorage.getItem(KEY_I))||[];}catch{items=[];}
+  try{borrows=JSON.parse(localStorage.getItem(KEY_B))||[];}catch{borrows=[];}
+  try{submissions=JSON.parse(localStorage.getItem(KEY_S))||[];}catch{submissions=[];}
+}
+function save(){
+  localStorage.setItem(KEY_I,JSON.stringify(items));
+  localStorage.setItem(KEY_B,JSON.stringify(borrows));
+  localStorage.setItem(KEY_S,JSON.stringify(submissions));
+}
+function genId(){const m=items.length?Math.max(...items.map(i=>parseInt(i.id.replace('EQ',''))||0)):0;return 'EQ'+String(m+1).padStart(4,'0');}
+function genBId(){const m=borrows.length?Math.max(...borrows.map(b=>parseInt(b.id.replace('BR',''))||0)):0;return 'BR'+String(m+1).padStart(4,'0');}
+function genSId(){const m=submissions.length?Math.max(...submissions.map(s=>parseInt(s.id.replace('SUB',''))||0)):0;return 'SUB'+String(m+1).padStart(4,'0');}
+
+function churchBadge(church){
+  if(!church) return '<span class="sct sct-direct">Direct Entry</span>';
+  const s=CHURCH_SECTOR[church];
+  const cls=s?SECTOR_INFO[s].badge:'sct-direct';
+  const short=church.replace('FLCC ','');
+  return `<span class="sct ${cls}">${esc(short)}</span>`;
+}
+
+// FILTER
+function setFilter(btn){
+  document.querySelectorAll('.ni').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  filter={type:btn.dataset.ftype, val:btn.dataset.fval};
+  if($('tabBorrow').style.display==='block'||$('tabSublog').style.display==='block') switchTab('inventory');
+  render();
+}
+
+function getFiltered(){
+  const q=($('searchBox').value||'').toLowerCase();
+  return items.filter(i=>{
+    let match=true;
+    if(filter.type==='cat') match=filter.val==='All'||i.cat===filter.val;
+    else if(filter.type==='status') match=i.status===filter.val;
+    else if(filter.type==='church'){
+      if(filter.val==='__ALL__') match=true;
+      else if(filter.val==='__DIRECT__') match=!i.sourceChurch;
+      else match=i.sourceChurch===filter.val;
+    }
+    if(!match) return false;
+    if(q) return [i.name,i.id,i.loc,i.serial,i.person,i.remarks,i.sourceChurch].join(' ').toLowerCase().includes(q);
+    return true;
+  });
+}
+function getSorted(arr){
+  const s=$('sortSel').value;
+  return [...arr].sort((a,b)=>{
+    if(s==='name_asc') return a.name.localeCompare(b.name);
+    if(s==='name_desc') return b.name.localeCompare(a.name);
+    if(s==='qty_desc') return b.qty-a.qty;
+    if(s==='date_desc') return (b.date||'')>(a.date||'')?1:-1;
+    return a.id.localeCompare(b.id);
+  });
+}
+
+function switchTab(tab){
+  ['inventory','borrow','sublog'].forEach(t=>{
+    const el=$('tab'+t.charAt(0).toUpperCase()+t.slice(1));
+    if(el) el.style.display=t===tab?'block':'none';
+    $('tab-'+t)?.classList.toggle('active',t===tab);
+  });
+  render();
+}
+
+function render(){renderInventory();renderBorrows();renderSubmissionLog();renderStats();renderChurchSidebar();}
+
+// RENDER INVENTORY
+function renderInventory(){
+  const data=getSorted(getFiltered());
+  const tb=$('tableBody');
+  tb.innerHTML='';
+  $('invTable').style.display=data.length?'':'none';
+  $('emptyInv').style.display=data.length?'none':'block';
+  const SC={Good:'bg-good',Fair:'bg-fair','For Repair':'bg-repair',Retired:'bg-retired'};
+  data.forEach(item=>{
+    const cc=CATS[item.cat]||{bg:'#f1f5f9',color:'#475569'};
+    const outCount=borrows.filter(b=>b.itemId===item.id&&!b.returned).reduce((s,b)=>s+(b.qty||1),0);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td class="idc">${esc(item.id)}</td>
+      <td>
+        <div class="nm">${esc(item.name)}</div>
+        ${item.serial?`<div class="ns2">${esc(item.serial)}</div>`:''}
+        ${outCount>0?`<div style="font-size:10px;color:var(--blue);margin-top:2px;">🔁 ${outCount} on loan</div>`:''}
+        ${item.photo?`<img src="${item.photo}" style="height:26px;border-radius:3px;margin-top:3px;border:1px solid var(--border);object-fit:cover;display:block;">` :''}
+      </td>
+      <td>${churchBadge(item.sourceChurch)}</td>
+      <td><span class="ct" style="background:${cc.bg};color:${cc.color}">${esc(item.cat)}</span></td>
+      <td style="font-family:'DM Mono',monospace;font-weight:600;font-size:14px;">${item.qty}</td>
+      <td><span class="badge ${SC[item.status]||'bg-good'}">${esc(item.status)}</span></td>
+      <td style="font-size:12px;color:var(--text-mid);">${esc(item.loc)||'—'}</td>
+      <td style="font-size:12px;color:var(--text-light);font-family:'DM Mono',monospace;">${item.date||'—'}</td>
+      <td style="font-size:12px;color:var(--text-light);max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(item.remarks||'')}">${esc(item.remarks)||'—'}</td>
+      <td style="padding:4px 10px;vertical-align:middle;text-align:center;"><div class="row-qr" data-id="${item.id}" style="width:56px;height:56px;display:inline-block;"></div></td>
+      <td><div class="ra">
+        <button class="ia" onclick="openEditModal('${item.id}')" title="Edit">✏️</button>
+        <button class="ia bw" onclick="openBorrowModal('${item.id}')" title="Log borrow">🔁</button>
+        <button class="ia" onclick="showQR('${item.id}')" title="Print QR">▣</button>
+        <button class="ia del" onclick="delItem('${item.id}')" title="Delete">🗑</button>
+      </div></td>`;
+    tb.appendChild(tr);
+  });
+  $('tbinv').textContent=data.length;
+  setTimeout(generateRowQRs,80);
+}
+function generateRowQRs(){
+  document.querySelectorAll('.row-qr').forEach(c=>{
+    if(c.children.length>0)return;
+    const item=items.find(i=>i.id===c.dataset.id);
+    if(!item)return;
+    try{
+      new QRCode(c,{
+        text:`FLCC Kuwait\nID: ${item.id}\n${item.name}\n${item.sourceChurch||'Direct Entry'}\nQty: ${item.qty}\nStatus: ${item.status}\nLocation: ${item.loc||'—'}`,
+        width:56,height:56,colorDark:'#18181a',colorLight:'#ffffff'
+      });
+    }catch(e){}
+  });
+}
+
+// RENDER SUBMISSION LOG
+function renderSubmissionLog(){
+  const tb=$('sublogBody');
+  const empty=$('emptySublog');
+  tb.innerHTML='';
+  $('tbsublog').textContent=submissions.length;
+  if(!submissions.length){empty.style.display='block';return;}
+  empty.style.display='none';
+  const sorted=[...submissions].sort((a,b)=>new Date(b.importedAt)-new Date(a.importedAt));
+  sorted.forEach(sub=>{
+    const sector=CHURCH_SECTOR[sub.church];
+    const si=sector?SECTOR_INFO[sector]:null;
+    const badge=`<span class="sct ${si?si.badge:'sct-direct'}">${esc(sub.church)}</span>`;
+    const importedDate=sub.importedAt?new Date(sub.importedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+    const subItems=items.filter(i=>sub.itemIds&&sub.itemIds.includes(i.id));
+    const row=document.createElement('tr');
+    row.className='sub-row';
+    row.innerHTML=`
+      <td style="padding:10px 12px;">${badge}</td>
+      <td style="padding:10px 12px;font-weight:600;">${esc(sub.submitter||'—')}</td>
+      <td style="padding:10px 12px;font-size:12px;color:var(--text-mid);">${esc(sub.role||'—')}</td>
+      <td style="padding:10px 12px;font-size:12px;color:var(--text-mid);">${esc(sub.contact||'—')}</td>
+      <td style="padding:10px 12px;font-family:'DM Mono',monospace;font-size:12px;">${sub.date||'—'}</td>
+      <td style="padding:10px 12px;font-family:'DM Mono',monospace;font-weight:600;text-align:center;">${sub.itemIds?.length||0}</td>
+      <td style="padding:10px 12px;font-size:11px;color:var(--text-light);">${importedDate}</td>
+      <td style="padding:10px 12px;font-size:12px;color:var(--text-mid);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(sub.notes||'')}">${esc(sub.notes||'—')}</td>
+      <td style="padding:10px 12px;"><button class="ret-btn" onclick="toggleSubExpand('${sub.id}')">▾ Details</button></td>`;
+    tb.appendChild(row);
+
+    // Expandable detail row
+    const detail=document.createElement('tr');
+    detail.id='subexp-'+sub.id;
+    detail.style.display='none';
+    detail.innerHTML=`<td colspan="9" style="padding:0;">
+      <div style="background:var(--off);border-top:1px solid var(--border);padding:14px 16px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;">Submitter Details — ${esc(sub.church)}</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px 16px;margin-bottom:12px;">
+          <div><div style="font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-light);">Submitter</div><div style="font-weight:600;font-size:12px;">${esc(sub.submitter||'—')}</div></div>
+          <div><div style="font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-light);">Role</div><div style="font-weight:600;font-size:12px;">${esc(sub.role||'—')}</div></div>
+          <div><div style="font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-light);">Contact</div><div style="font-weight:600;font-size:12px;">${esc(sub.contact||'—')}</div></div>
+          <div><div style="font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-light);">Sub. Date</div><div style="font-weight:600;font-size:12px;">${sub.date||'—'}</div></div>
+          <div><div style="font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-light);">Imported</div><div style="font-weight:600;font-size:12px;">${importedDate}</div></div>
+        </div>
+        ${sub.notes?`<div style="background:var(--amber-soft);border:1px solid #fde68a;border-radius:6px;padding:8px 11px;font-size:12px;color:var(--amber);margin-bottom:10px;"><strong>Notes:</strong> ${esc(sub.notes)}</div>`:''}
+        <div style="font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--text-light);margin-bottom:6px;">Imported Items (${subItems.length})</div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:6px;overflow:hidden;">
+          ${subItems.length?subItems.map((it,i)=>`<div style="padding:7px 12px;${i<subItems.length-1?'border-bottom:1px solid var(--border);':''}display:flex;align-items:center;gap:10px;">
+            <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-light);">${esc(it.id)}</span>
+            <span style="font-weight:600;font-size:12px;">${esc(it.name)}</span>
+            <span style="font-size:11px;color:var(--text-mid);">${esc(it.cat)}</span>
+            <span style="font-family:'DM Mono',monospace;font-size:11px;">×${it.qty}</span>
+            <span class="badge ${it.status==='Good'?'bg-good':it.status==='Fair'?'bg-fair':it.status==='For Repair'?'bg-repair':'bg-retired'}" style="font-size:10px;padding:2px 7px;">${esc(it.status)}</span>
+          </div>`).join(''):'<div style="padding:10px 12px;font-size:12px;color:var(--text-light);">Items may have been deleted.</div>'}
+        </div>
+      </div>
+    </td>`;
+    tb.appendChild(detail);
+  });
+}
+function toggleSubExpand(id){
+  const row=$('subexp-'+id);
+  if(!row) return;
+  const open=row.style.display!=='none';
+  row.style.display=open?'none':'table-row';
+}
+
+// RENDER BORROWS
+function renderBorrows(){
+  const tb=$('borrowBody');
+  const empty=$('emptyBorrow');
+  tb.innerHTML='';
+  const sorted=[...borrows].sort((a,b)=>(b.dateOut||'')>(a.dateOut||'')?1:-1);
+  const out=borrows.filter(b=>!b.returned).length;
+  $('tbborrow').textContent=out;
+  $('hOut').textContent=out;
+  if(!sorted.length){empty.style.display='block';return;}
+  empty.style.display='none';
+  sorted.forEach(b=>{
+    const item=items.find(i=>i.id===b.itemId);
+    const today=new Date().toISOString().split('T')[0];
+    const overdue=!b.returned&&b.dateReturn&&b.dateReturn<today;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><div class="nm">${esc(item?.name||b.itemId)}</div><div class="ns2">${esc(b.itemId)}</div></td>
+      <td style="font-family:'DM Mono',monospace;font-weight:600;">${b.qty||1}</td>
+      <td style="font-weight:600;">${esc(b.borrower)}</td>
+      <td style="font-size:12px;color:var(--text-light);">${esc(b.contact||'—')}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;">${b.dateOut||'—'}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;${overdue?'color:var(--red);font-weight:600;':''}">${b.dateReturn||'—'}${overdue?' ⚠':''}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;">${b.returned||'—'}</td>
+      <td>${b.returned?`<span class="badge bg-good">Returned</span>`:`<span class="badge ${overdue?'bg-repair':'bg-fair'}">${overdue?'Overdue':'Out'}</span>`}</td>
+      <td><div class="ra">
+        ${!b.returned?`<button class="ret-btn" onclick="markReturn('${b.id}')">Mark Returned</button>`:''}
+        <button class="ia del" onclick="delBorrow('${b.id}')">🗑</button>
+      </div></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+// RENDER STATS + SIDEBAR
+function renderStats(){
+  $('hTotal').textContent=items.length;
+  $('hGood').textContent=items.filter(i=>i.status==='Good').length;
+  $('hRepair').textContent=items.filter(i=>i.status==='For Repair').length;
+  // cat badges
+  $('nb-All').textContent=items.length;
+  const cm={'Audio / Sound':'Audio','Visual / Media':'Visual','Instruments':'Instruments','Furniture':'Furniture','Lighting':'Lighting','IT / Electronics':'IT','Supplies':'Supplies','Others':'Others'};
+  Object.entries(cm).forEach(([c,id])=>{const el=$('nb-'+id);if(el)el.textContent=items.filter(i=>i.cat===c).length;});
+}
+
+function renderChurchSidebar(){
+  const c=$('churchSidebarContainer');
+  if(!c) return;
+  const isChurch=filter.type==='church';
+  const allCount=items.length;
+  const directCount=items.filter(i=>!i.sourceChurch).length;
+  let html=`<div class="ns">Source Church</div>`;
+  html+=`<button class="ni ${isChurch&&filter.val==='__ALL__'?'active':''}" data-ftype="church" data-fval="__ALL__" onclick="setFilter(this)"><span class="ico">🌐</span>All Sources<span class="nbadge">${allCount}</span></button>`;
+  html+=`<button class="ni ${isChurch&&filter.val==='__DIRECT__'?'active':''}" data-ftype="church" data-fval="__DIRECT__" onclick="setFilter(this)"><span class="ico">✏️</span>Direct Entry<span class="nbadge">${directCount}</span></button>`;
+  Object.entries(NETWORK_CHURCHES).forEach(([sector,churches])=>{
+    const si=SECTOR_INFO[sector];
+    html+=`<div class="ns3"><span>${si.icon}</span>${sector}</div>`;
+    churches.forEach(church=>{
+      const count=items.filter(i=>i.sourceChurch===church).length;
+      const short=church.replace('FLCC ','');
+      const active=isChurch&&filter.val===church;
+      html+=`<button class="ni nci ${active?'active':''}" data-ftype="church" data-fval="${esc(church)}" onclick="setFilter(this)"><span class="ico" style="font-size:8px;color:${si.color};">●</span>${esc(short)}<span class="nbadge">${count}</span></button>`;
+    });
+  });
+  c.innerHTML=html;
+}
+
+// ADD / EDIT
+function openAddModal(){
+  editId=null;
+  $('modalTitle').textContent='Add Equipment';
+  ['f-name','f-loc','f-serial','f-person','f-remarks'].forEach(id=>$(id).value='');
+  $('f-cat').value='Audio / Sound';
+  $('f-qty').value=1;
+  $('f-status').value='Good';
+  $('f-date').value=new Date().toISOString().split('T')[0];
+  $('f-sourceChurch').value='';
+  clearPhotoField();
+  openModal('itemModal');
+  setTimeout(()=>$('f-name').focus(),250);
+}
+function openEditModal(id){
+  editId=id; const m=items.find(i=>i.id===id); if(!m) return;
+  $('modalTitle').textContent='Edit Equipment';
+  $('f-name').value=m.name||'';
+  $('f-cat').value=m.cat||'Audio / Sound';
+  $('f-qty').value=m.qty||1;
+  $('f-status').value=m.status||'Good';
+  $('f-loc').value=m.loc||'';
+  $('f-date').value=m.date||'';
+  $('f-serial').value=m.serial||'';
+  $('f-person').value=m.person||'';
+  $('f-remarks').value=m.remarks||'';
+  $('f-sourceChurch').value=m.sourceChurch||'';
+  if(m.photo){const pi=$('f-photo-img');pi.src=m.photo;pi.setAttribute('data-photo',m.photo);$('f-photo-prev').style.display='flex';}
+  else{clearPhotoField();}
+  openModal('itemModal');
+}
+function saveItem(){
+  const name=$('f-name').value.trim();
+  const qty=parseInt($('f-qty').value)||0;
+  if(!name){toast('⚠ Item name is required.');return;}
+  if(qty<1){toast('⚠ Quantity must be at least 1.');return;}
+  const photo=$('f-photo-img').getAttribute('data-photo')||'';
+  const existingPhoto=editId?(items.find(i=>i.id===editId)?.photo||''):'';
+  const obj={id:editId||genId(),name,cat:$('f-cat').value,qty,status:$('f-status').value,loc:$('f-loc').value.trim(),date:$('f-date').value,serial:$('f-serial').value.trim(),person:$('f-person').value.trim(),remarks:$('f-remarks').value.trim(),sourceChurch:$('f-sourceChurch').value||'',photo:photo||existingPhoto,ts:editId?(items.find(i=>i.id===editId)?.ts||Date.now()):Date.now()};
+  if(editId){const idx=items.findIndex(i=>i.id===editId);items[idx]=obj;toast('✔ Equipment updated.');}
+  else{items.push(obj);toast('✔ Equipment added.');}
+  save();closeModal('itemModal');render();
+}
+function previewPhoto(input){
+  if(!input.files||!input.files[0])return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=document.createElement('canvas');
+      const MAX=200;let w=img.width,h=img.height;
+      if(w>h){if(w>MAX){h=Math.round(h*MAX/w);w=MAX;}}else{if(h>MAX){w=Math.round(w*MAX/h);h=MAX;}}
+      canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(img,0,0,w,h);
+      const data=canvas.toDataURL('image/jpeg',0.65);
+      const pi=$('f-photo-img');pi.src=data;pi.setAttribute('data-photo',data);
+      $('f-photo-prev').style.display='flex';
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+function clearPhotoField(){
+  const fi=$('f-photo');if(fi)fi.value='';
+  const pi=$('f-photo-img');if(pi){pi.src='';pi.setAttribute('data-photo','');}
+  const pp=$('f-photo-prev');if(pp)pp.style.display='none';
+}
+function delItem(id){
+  if(!confirm('Remove this item from inventory?')) return;
+  items=items.filter(i=>i.id!==id);borrows=borrows.filter(b=>b.itemId!==id);
+  save();render();toast('Item removed.');
+}
+
+// BORROW
+function openBorrowModal(itemId){
+  const sel=$('b-item');
+  sel.innerHTML=items.map(i=>`<option value="${i.id}">${i.name} (${i.id})</option>`).join('');
+  if(itemId) sel.value=itemId;
+  $('b-qty').value=1;
+  ['b-purpose','b-name','b-contact','b-notes'].forEach(id=>$(id).value='');
+  $('b-dateOut').value=new Date().toISOString().split('T')[0];
+  $('b-dateReturn').value='';
+  openModal('borrowModal');
+  switchTab('borrow');
+}
+function saveBorrow(){
+  const itemId=$('b-item').value;
+  const borrower=$('b-name').value.trim();
+  const qty=parseInt($('b-qty').value)||1;
+  const dateOut=$('b-dateOut').value;
+  if(!itemId||!borrower||!dateOut){toast('⚠ Fill all required fields.');return;}
+  borrows.push({id:genBId(),itemId,qty,borrower,contact:$('b-contact').value.trim(),purpose:$('b-purpose').value.trim(),dateOut,dateReturn:$('b-dateReturn').value,notes:$('b-notes').value.trim(),returned:null});
+  save();closeModal('borrowModal');render();toast('✔ Borrow logged.');
+}
+function markReturn(id){
+  const b=borrows.find(b=>b.id===id);if(!b)return;
+  b.returned=new Date().toISOString().split('T')[0];
+  save();render();toast('✔ Marked as returned.');
+}
+function delBorrow(id){
+  if(!confirm('Delete this borrow record?'))return;
+  borrows=borrows.filter(b=>b.id!==id);save();render();toast('Record deleted.');
+}
+
+// QR
+function showQR(id){
+  const item=items.find(i=>i.id===id);if(!item)return;
+  $('qrName').textContent=item.name;
+  $('qrId').textContent=item.id+(item.serial?' · '+item.serial:'');
+  $('qrLoc').textContent=item.loc?'📍 '+item.loc:'';
+  const c=$('qrCanvas');c.innerHTML='';
+  const text=`FLCC Kuwait Inventory\nID: ${item.id}\nItem: ${item.name}\nCategory: ${item.cat}\nQty: ${item.qty}\nStatus: ${item.status}\nChurch: ${item.sourceChurch||'Direct Entry'}\nLocation: ${item.loc||'—'}`;
+  new QRCode(c,{text,width:180,height:180,colorDark:'#18181a',colorLight:'#ffffff'});
+  openModal('qrModal');
+}
+
+// DOWNLOAD HELPER
+function dlFile(content,filename,mime){
+  const a=document.createElement('a');a.style.display='none';document.body.appendChild(a);
+  try{const blob=new Blob([content],{type:mime}),url=URL.createObjectURL(blob);a.href=url;a.download=filename;a.click();setTimeout(()=>{try{URL.revokeObjectURL(url);a.parentNode&&a.parentNode.removeChild(a);}catch(e){}},300);}
+  catch(e){a.href='data:'+mime+','+encodeURIComponent(content);a.download=filename;a.click();try{a.parentNode&&a.parentNode.removeChild(a);}catch(e){}}
+}
+function printQR(){
+  const name=$('qrName').textContent,id=$('qrId').textContent,loc=$('qrLoc').textContent;
+  const canvas=document.querySelector('#qrCanvas canvas');
+  const dataUrl=canvas?canvas.toDataURL():'';
+  const html=`<!DOCTYPE html><html><head><title>QR — ${esc(name)}</title></head><body style="text-align:center;font-family:sans-serif;padding:40px;"><h2 style="margin-bottom:4px;">${esc(name)}</h2><p style="font-family:monospace;font-size:13px;color:#666;">${esc(id)}</p><p style="font-size:12px;color:#888;">${esc(loc)}</p><img src="${dataUrl}" style="margin-top:16px;width:200px;"><p style="font-size:11px;color:#aaa;margin-top:12px;">FLCC - Kuwait · BOTR Central Equipment Registry</p><script>window.addEventListener('load',function(){window.print();});<\/script></body></html>`;
+  dlFile(html,'QR_'+name.replace(/\s+/g,'_')+'.html','text/html;charset=utf-8;');
+  toast('📥 QR downloaded — open to print.');
+}
+function exportCSV(){
+  const data=getSorted(getFiltered());
+  const hdr=['ID','Name','Source Church','Category','Qty','Condition','Location','Date Acquired','Serial/Asset','Assigned To','Remarks'];
+  const rows=data.map(i=>[i.id,i.name,i.sourceChurch||'Direct Entry',i.cat,i.qty,i.status,i.loc,i.date,i.serial,i.person,i.remarks].map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`));
+  const csv=[hdr,...rows].map(r=>r.join(',')).join('\n');
+  dlFile('\uFEFF'+csv,'FLCC_Kuwait_Inventory_'+new Date().toISOString().split('T')[0]+'.csv','text/csv;charset=utf-8;');
+  toast('📥 CSV downloaded.');
+}
+function printReport(){
+  const data=getSorted(getFiltered());
+  let html=`<!DOCTYPE html><html><head><title>FLCC Kuwait Inventory</title><style>*{box-sizing:border-box}body{font-family:sans-serif;font-size:11px;padding:20px;color:#181816;}h2{font-size:17px;margin-bottom:2px;font-family:Georgia,serif;}p.sub{font-size:10px;color:#888;margin-bottom:14px;}table{width:100%;border-collapse:collapse;}th{background:#eaf3ee;border:1px solid #c8e3d4;padding:6px 7px;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:#2a6049;}td{border:1px solid #ddd;padding:5px 7px;vertical-align:top;}tr:nth-child(even) td{background:#f9f9f7;}.foot{margin-top:12px;font-size:9px;color:#aaa;text-align:right;}</style></head><body>`;
+  html+=`<h2>FLCC - Kuwait — Equipment Inventory</h2><p class="sub">Printed: ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})} · ${data.length} item(s) · FLCC BOTR Central Equipment Registry</p>`;
+  html+=`<table><thead><tr><th>ID</th><th>Item Name</th><th>Source Church</th><th>Category</th><th>Qty</th><th>Condition</th><th>Location</th><th>Acquired</th><th>Serial</th><th>Assigned To</th><th>Remarks</th></tr></thead><tbody>`;
+  data.forEach(item=>{
+    html+=`<tr><td style="font-family:monospace;font-size:9px;">${esc(item.id)}</td><td><strong>${esc(item.name)}</strong></td><td>${esc(item.sourceChurch||'Direct Entry')}</td><td>${esc(item.cat)}</td><td style="text-align:center;font-weight:bold;">${item.qty}</td><td>${esc(item.status)}</td><td>${esc(item.loc||'—')}</td><td style="font-family:monospace;font-size:9px;">${item.date||'—'}</td><td style="font-family:monospace;font-size:9px;">${esc(item.serial||'—')}</td><td>${esc(item.person||'—')}</td><td>${esc(item.remarks||'—')}</td></tr>`;
+  });
+  html+=`</tbody></table><div class="foot">Managed by Bro. Wilson Guerzon · FLCC BOTR Admin</div><script>window.addEventListener('load',function(){window.print();});<\/script></body></html>`;
+  dlFile(html,'FLCC_Kuwait_Inventory_'+new Date().toISOString().split('T')[0]+'.html','text/html;charset=utf-8;');
+  toast('📥 Report downloaded — open to print or save as PDF.');
+}
+function exportAllData(){
+  const payload={version:2,exportedAt:new Date().toISOString(),items,borrows,submissions};
+  dlFile(JSON.stringify(payload,null,2),'FLCC_Kuwait_FullInventory_'+new Date().toISOString().split('T')[0]+'.json','application/json;charset=utf-8;');
+  toast('📦 Full data exported — send this file to Wilson.');
+}
+function importAllData(){
+  const input=document.createElement('input');
+  input.type='file';input.accept='.json,application/json';
+  input.onchange=e=>{
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{
+        const d=JSON.parse(ev.target.result);
+        if(!d.items){toast('⚠ Invalid file — use a valid inventory export.');return;}
+        const msg=`This will REPLACE all current data with:\n\n• ${d.items.length} equipment items\n• ${d.borrows?.length||0} borrow records\n• ${d.submissions?.length||0} submission logs\n\nExported: ${d.exportedAt?new Date(d.exportedAt).toLocaleString('en-GB'):'-'}\n\nThis cannot be undone. Continue?`;
+        if(!confirm(msg))return;
+        items=d.items||[];borrows=d.borrows||[];submissions=d.submissions||[];
+        save();render();
+        toast(`✔ ${items.length} items loaded. Wilson is fully in charge!`);
+      }catch(err){toast('⚠ Could not read file. Use a valid JSON export.');}
+    };
+    reader.readAsText(file);
+  };
+  document.body.appendChild(input);input.click();
+  setTimeout(()=>{if(input.parentNode)input.parentNode.removeChild(input);},1000);
+}
+
+// IMPORT
+function decodePayload(code){
+  try{return JSON.parse(decodeURIComponent(escape(atob(code))));}
+  catch{try{return JSON.parse(atob(code));}catch{return null;}}
+}
+function openImportModal(){
+  $('importInput').value='';
+  $('importPreview').style.display='none';
+  $('importPrevBody').innerHTML='';
+  $('importSubCard').innerHTML='';
+  $('importNotesCard').style.display='none';
+  $('importPayload').value='';
+  openModal('importModal');
+}
+function decodeImport(){
+  const code=$('importInput').value.trim();
+  if(!code){toast('⚠ Paste an import code first.');return;}
+  const decoded=decodePayload(code);
+  if(!decoded||!decoded.items||!decoded.items.length){toast('⚠ Invalid or empty import code.');return;}
+
+  // Submitter card
+  const sector=CHURCH_SECTOR[decoded.church];
+  const si=sector?SECTOR_INFO[sector]:null;
+  const cbadge=`<span class="sct ${si?si.badge:'sct-direct'}">${esc(decoded.church||'Unknown Church')}</span>`;
+  $('importSubCard').innerHTML=`
+    <div class="sc-title">📋 Submission Details — ${cbadge}</div>
+    <div class="sc-grid">
+      <div class="sc-f"><div class="sc-lbl">Submitted By</div><div class="sc-val">${esc(decoded.submitter||'—')}</div></div>
+      <div class="sc-f"><div class="sc-lbl">Role / Position</div><div class="sc-val">${esc(decoded.role||'—')}</div></div>
+      <div class="sc-f"><div class="sc-lbl">Contact</div><div class="sc-val">${esc(decoded.contact||'—')}</div></div>
+      <div class="sc-f"><div class="sc-lbl">Submission Date</div><div class="sc-val">${esc(decoded.date||'—')}</div></div>
+      <div class="sc-f"><div class="sc-lbl">Total Items</div><div class="sc-val">${decoded.items.length} item(s)</div></div>
+      <div class="sc-f"><div class="sc-lbl">Submitted At</div><div class="sc-val" style="font-size:11px;">${decoded.submittedAt?new Date(decoded.submittedAt).toLocaleString('en-GB'):'—'}</div></div>
+    </div>`;
+
+  if(decoded.notes){
+    $('importNotesCard').style.display='block';
+    $('importNotesCard').innerHTML=`<strong>Notes:</strong> ${esc(decoded.notes)}`;
+  }
+
+  // Items table
+  const tbody=$('importPrevBody');
+  tbody.innerHTML='';
+  decoded.items.forEach(item=>{
+    const dup=items.some(i=>i.name.toLowerCase()===item.name.toLowerCase());
+    const tr=document.createElement('tr');
+    tr.style.borderBottom='1px solid var(--border)';
+    tr.innerHTML=`
+      <td style="padding:8px 10px;"><input type="checkbox" class="imp-cb" data-n="${esc(item.name)}" checked style="width:auto;cursor:pointer;"></td>
+      <td style="padding:8px 10px;">
+        <div style="font-weight:600;font-size:13px;">${esc(item.name)}</div>
+        ${dup?'<div style="font-size:11px;color:var(--amber);">⚠ Similar item exists</div>':''}
+        ${item.photo?`<img src="${item.photo}" style="height:24px;border-radius:3px;margin-top:3px;border:1px solid var(--border);">` :''}
+      </td>
+      <td style="padding:8px 10px;font-size:12px;">${esc(item.cat)}</td>
+      <td style="padding:8px 10px;font-family:'DM Mono',monospace;font-weight:600;">${item.qty}</td>
+      <td style="padding:8px 10px;font-size:12px;">${esc(item.status)}</td>
+      <td style="padding:8px 10px;font-size:12px;color:var(--text-mid);">${esc(item.loc||'—')}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  $('importPayload').value=code;
+  $('importPreview').style.display='block';
+  $('selAll').checked=true;
+}
+function toggleSelAll(cb){document.querySelectorAll('.imp-cb').forEach(c=>c.checked=cb.checked);}
+function confirmImport(){
+  const code=$('importPayload').value;
+  const decoded=decodePayload(code);
+  if(!decoded){toast('⚠ Import failed.');return;}
+  const sel=new Set([...document.querySelectorAll('.imp-cb:checked')].map(c=>c.dataset.n));
+  const toAdd=decoded.items.filter(i=>sel.has(i.name));
+  if(!toAdd.length){toast('⚠ No items selected.');return;}
+
+  const subRecord={
+    id:genSId(),
+    church:decoded.church||'Unknown',
+    submitter:decoded.submitter||'',
+    role:decoded.role||'',
+    contact:decoded.contact||'',
+    date:decoded.date||'',
+    notes:decoded.notes||'',
+    submittedAt:decoded.submittedAt||'',
+    importedAt:new Date().toISOString(),
+    itemIds:[]
+  };
+
+  toAdd.forEach(item=>{
+    const newItem={
+      id:genId(),name:item.name,cat:item.cat||'Others',qty:item.qty||1,
+      status:item.status||'Good',loc:item.loc||'',
+      date:item.date||decoded.date||new Date().toISOString().split('T')[0],
+      serial:item.serial||'',person:item.person||decoded.submitter||'',
+      remarks:item.remarks||'',
+      sourceChurch:decoded.church||'',  // ← stored here, NOT in remarks
+      photo:item.photo||'',ts:Date.now()
+    };
+    items.push(newItem);
+    subRecord.itemIds.push(newItem.id);
+  });
+
+  submissions.push(subRecord);
+  save();closeModal('importModal');render();
+  toast(`✔ ${toAdd.length} item(s) imported from ${decoded.church||'satellite church'}!`);
+}
+
+// MODAL HELPERS
+function openModal(id){$(id).classList.add('open');}
+function closeModal(id){$(id).classList.remove('open');}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2700);}
+
+// SEED
+function seed(){
+  if(items.length) return;
+  const S=[
+    {name:'Wireless Microphone Set (2 units)',cat:'Audio / Sound',qty:2,status:'Good',loc:'Stage Area',date:'2023-06-15',serial:'WM-2023-001',person:'Ptr. Domingo',remarks:'Shure SLX24',sourceChurch:''},
+    {name:'Sound Mixer Yamaha MG16XU',cat:'Audio / Sound',qty:1,status:'Good',loc:'Sound Booth',date:'2022-01-10',serial:'YMH-MG16-88',person:'Sound Ministry',remarks:'',sourceChurch:''},
+    {name:'Projector Epson EX3280',cat:'Visual / Media',qty:1,status:'Fair',loc:'Main Hall Ceiling',date:'2021-03-20',serial:'EPS-88-2021',person:'Media Ministry',remarks:'Lamp near limit',sourceChurch:'FLCC Abundance'},
+    {name:'Projection Screen 8ft',cat:'Visual / Media',qty:1,status:'Good',loc:'Main Hall',date:'2021-03-20',serial:'',person:'',remarks:'Pull-down motorized',sourceChurch:'FLCC Abundance'},
+    {name:'Electric Keyboard Casio CT-X700',cat:'Instruments',qty:1,status:'Good',loc:'Stage',date:'2023-11-01',serial:'',person:'Worship Team',remarks:'',sourceChurch:'FLCC Agape'},
+    {name:'Acoustic Guitar',cat:'Instruments',qty:2,status:'Good',loc:'Stage Cabinet',date:'2022-08-05',serial:'',person:'Worship Team',remarks:'One needs new strings',sourceChurch:'FLCC JAOC'},
+    {name:'Folding Chairs (White Plastic)',cat:'Furniture',qty:80,status:'Good',loc:'Storage Room',date:'2020-09-01',serial:'',person:'Admin Ministry',remarks:'Stackable',sourceChurch:''},
+    {name:'Folding Tables 6ft',cat:'Furniture',qty:6,status:'Fair',loc:'Storage Room',date:'2020-09-01',serial:'',person:'Admin Ministry',remarks:'2 units with wobbly legs',sourceChurch:''},
+    {name:'LED Par Can Stage Lights',cat:'Lighting',qty:4,status:'Good',loc:'Stage Rigging',date:'2023-02-14',serial:'',person:'Media Ministry',remarks:'RGB DMX-controlled',sourceChurch:'FLCC HOTK'},
+    {name:'Laptop Dell Inspiron 15',cat:'IT / Electronics',qty:1,status:'Good',loc:'Sound Booth',date:'2024-01-08',serial:'DELL-INV-24',person:'Media Ministry',remarks:'ProPresenter',sourceChurch:''},
+    {name:'Extension Cords Heavy Duty',cat:'Supplies',qty:5,status:'Good',loc:'Storage Room',date:'2022-05-10',serial:'',person:'',remarks:'',sourceChurch:'FLCC Shekinah'},
+    {name:'Offering Baskets (Woven)',cat:'Supplies',qty:4,status:'Good',loc:'CSL Cabinet',date:'2020-01-01',serial:'',person:'CSL Ministry',remarks:'',sourceChurch:''},
+  ];
+  let n=1;S.forEach(s=>items.push({...s,id:'EQ'+String(n++).padStart(4,'0'),photo:'',ts:Date.now()}));
+  borrows.push({id:'BR0001',itemId:'EQ0001',qty:1,borrower:'Bro. Eduardo Santos',contact:'050-1234567',purpose:'Home fellowship Salmiya',dateOut:'2026-03-20',dateReturn:'2026-03-27',notes:'Good condition.',returned:null});
+  // Sample submission log
+  submissions.push({id:'SUB0001',church:'FLCC Abundance',submitter:'Bro. Ricky Reyes',role:'CSL',contact:'+965-5012-3456',date:'2026-04-10',notes:'Items in good condition. Requesting pickup of projector for maintenance.',submittedAt:'2026-04-10T08:30:00.000Z',importedAt:'2026-04-10T09:15:00.000Z',itemIds:['EQ0003','EQ0004']});
+  submissions.push({id:'SUB0002',church:'FLCC Agape',submitter:'Sis. Marites Santos',role:'Admin Secretary',contact:'+965-6033-4567',date:'2026-04-18',notes:'',submittedAt:'2026-04-18T14:00:00.000Z',importedAt:'2026-04-18T15:30:00.000Z',itemIds:['EQ0005']});
+  save();
+}
+
+load();seed();render();
+</script>
+</body>
+</html>
